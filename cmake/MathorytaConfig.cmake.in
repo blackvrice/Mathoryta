@@ -1,0 +1,58 @@
+@PACKAGE_INIT@
+
+# Mathoryta 패키지 설정.
+#   find_package(Mathoryta 0.1 CONFIG REQUIRED)
+#   target_link_libraries(app PRIVATE Mathoryta::LinearAlgebra Mathoryta::Statistics)  # 필요한 모듈만
+#   target_link_libraries(app PRIVATE Mathoryta::Math)                                 # 전체
+#   find_package(Mathoryta 0.1 CONFIG REQUIRED COMPONENTS Geometry)                    # 모듈이 있는지 확인
+#
+# 필수 의존성 Axiontela (@MATHORYTA_AXIONTELA_VERSION@ 정확히) 를 이 순서로 찾는다:
+#   1. 이미 있는 Axiontela::Base 타깃 (소비자가 먼저 연결함) — 버전이 다르면 실패한다
+#   2. find_package(Axiontela @MATHORYTA_AXIONTELA_VERSION@ EXACT) — CMAKE_PREFIX_PATH · Axiontela_DIR
+#   3. 이 패키지에 든 mathoryta.lock.json 으로 PACKAGE 모드 (버전 · SHA-256 고정, 캐시 재사용)
+#      끄려면 -DMATHORYTA_RESOLVE_AXIONTELA=OFF
+
+set(Mathoryta_AXIONTELA_VERSION "@MATHORYTA_AXIONTELA_VERSION@")
+set(_mathoryta_axiontela_components @MATHORYTA_AXIONTELA_COMPONENTS_STRING@)
+
+if(TARGET Axiontela::Base)
+    # 소비자가 이미 연결한 Axiontela — 다른 MINOR (= 다른 ABI) 가 하나의 애플리케이션에 섞이지 않게 검사한다
+    if(DEFINED Axiontela_VERSION AND NOT Axiontela_VERSION VERSION_EQUAL Mathoryta_AXIONTELA_VERSION)
+        set(Mathoryta_FOUND FALSE)
+        set(Mathoryta_NOT_FOUND_MESSAGE
+            "Mathoryta @PROJECT_VERSION@ was built against Axiontela ${Mathoryta_AXIONTELA_VERSION}, but Axiontela ${Axiontela_VERSION} is already linked")
+        return()
+    elseif(NOT DEFINED Axiontela_VERSION)
+        message(WARNING "Mathoryta: Axiontela::Base already exists but Axiontela_VERSION is not set — "
+            "cannot verify it is the required ${Mathoryta_AXIONTELA_VERSION}")
+    endif()
+else()
+    find_package(Axiontela ${Mathoryta_AXIONTELA_VERSION} EXACT CONFIG QUIET COMPONENTS ${_mathoryta_axiontela_components})
+    if(NOT Axiontela_FOUND)
+        if(DEFINED MATHORYTA_RESOLVE_AXIONTELA AND NOT MATHORYTA_RESOLVE_AXIONTELA)
+            set(Mathoryta_FOUND FALSE)
+            set(Mathoryta_NOT_FOUND_MESSAGE "Mathoryta needs Axiontela ${Mathoryta_AXIONTELA_VERSION} (set Axiontela_DIR)")
+            return()
+        endif()
+        include("${CMAKE_CURRENT_LIST_DIR}/AxiontelaDependency.cmake")
+        axiontela_dependency(MODE PACKAGE
+            LOCKFILE "${CMAKE_CURRENT_LIST_DIR}/mathoryta.lock.json"
+            COMPONENTS ${_mathoryta_axiontela_components})
+    endif()
+endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/MathorytaTargets.cmake")
+
+set(Mathoryta_GIT_COMMIT "@MATHORYTA_GIT_COMMIT@")
+set(Mathoryta_LIBRARY_TYPE "@MATHORYTA_LIBRARY_TYPE@")
+set(Mathoryta_DETERMINISTIC_BUILD @MATHORYTA_DETERMINISTIC_VALUE@)
+set(Mathoryta_COMPONENTS @MATHORYTA_MODULES_STRING@ Math)
+foreach(_mathoryta_component IN LISTS Mathoryta_FIND_COMPONENTS)
+    if(_mathoryta_component IN_LIST Mathoryta_COMPONENTS)
+        set(Mathoryta_${_mathoryta_component}_FOUND TRUE)
+    else()
+        set(Mathoryta_${_mathoryta_component}_FOUND FALSE)
+    endif()
+endforeach()
+unset(_mathoryta_axiontela_components)
+check_required_components(Mathoryta)

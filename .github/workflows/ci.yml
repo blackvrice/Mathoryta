@@ -1,0 +1,196 @@
+# Mathoryta CI — 빌드 · 시험 (Debug · Release · 새니타이저 · 결정론) · 벤치마크 스모크 · 패키지 · 소비자 검증.
+# Axiontela 는 mathoryta.lock.json 에 고정된 0.1.0 패키지를 받는다 (SHA-256 확인, 캐시).
+# Linux Clang 은 Axiontela 공개 패키지가 없어 v0.1.0 태그 소스를 체크아웃해 SOURCE 모드로 빌드한다.
+# 주의: 이 워크플로는 저장소에 Push 된 적이 없어 아직 한 번도 실행되지 않았다 (docs/roadmap/ROADMAP.md 플랫폼 상태).
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  MATHORYTA_VERSION: 0.1.0
+
+jobs:
+  windows-msvc:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/AppData/Local/axiontela/cache
+          key: axiontela-${{ runner.os }}-${{ hashFiles('mathoryta.lock.json') }}
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Configure
+        run: cmake --preset windows-msvc
+      - name: Build (Debug, Release)
+        run: |
+          cmake --build --preset windows-msvc-debug
+          cmake --build --preset windows-msvc-release
+      - name: Test (Debug)
+        run: ctest --preset windows-msvc-debug
+      - name: Test (Release)
+        run: ctest --preset windows-msvc-release
+      - name: Benchmark smoke run
+        run: build/windows-msvc/benchmarks/Release/mathoryta_bench.exe --quick
+      - name: Package
+        run: cmake -DPRESET=windows-msvc -P tools/package.cmake
+      - name: Consumer test
+        run: cmake "-DPACKAGE_DIR=out/packages/Mathoryta-${{ env.MATHORYTA_VERSION }}-windows-x64-msvc" -P tools/test_consumer.cmake
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mathoryta-windows-x64-msvc
+          path: |
+            out/packages/*.zip
+            out/packages/*.sha256
+
+  windows-msvc-asan:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/AppData/Local/axiontela/cache
+          key: axiontela-${{ runner.os }}-${{ hashFiles('mathoryta.lock.json') }}
+      - uses: ilammy/msvc-dev-cmd@v1
+      - run: cmake --preset windows-msvc-asan
+      - run: cmake --build --preset windows-msvc-asan-debug
+      - run: ctest --preset windows-msvc-asan-debug
+
+  windows-msvc-deterministic:
+    # 결정론 빌드에서 회귀 해시 (tests/regression) 를 비교한다
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/AppData/Local/axiontela/cache
+          key: axiontela-${{ runner.os }}-${{ hashFiles('mathoryta.lock.json') }}
+      - uses: ilammy/msvc-dev-cmd@v1
+      - run: cmake --preset windows-msvc-deterministic
+      - run: cmake --build --preset windows-msvc-deterministic-release
+      - run: ctest --preset windows-msvc-deterministic-release
+
+  linux-gcc:
+    runs-on: ubuntu-24.04
+    env:
+      CXX: g++-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/axiontela
+          key: axiontela-${{ runner.os }}-${{ hashFiles('mathoryta.lock.json') }}
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build g++-14
+      - run: cmake --preset linux-gcc -DCMAKE_CXX_COMPILER=g++-14
+      - run: cmake --build --preset linux-gcc-debug
+      - run: ctest --preset linux-gcc-debug
+      - run: cmake --build --preset linux-gcc-release
+      - run: ctest --preset linux-gcc-release
+      - run: build/linux-gcc/benchmarks/Release/mathoryta_bench --quick
+      - run: cmake -DPRESET=linux-gcc -P tools/package.cmake
+      - run: cmake -DPACKAGE_DIR=out/packages/Mathoryta-${{ env.MATHORYTA_VERSION }}-linux-x64-gnu -P tools/test_consumer.cmake
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mathoryta-linux-x64-gnu
+          path: |
+            out/packages/*.tar.gz
+            out/packages/*.sha256
+
+  linux-gcc-asan-ubsan-deterministic:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/axiontela
+          key: axiontela-${{ runner.os }}-${{ hashFiles('mathoryta.lock.json') }}
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build g++-14
+      - name: ASan + UBSan
+        run: |
+          cmake --preset linux-gcc-asan -DCMAKE_CXX_COMPILER=g++-14
+          cmake --build --preset linux-gcc-asan-debug
+          ctest --preset linux-gcc-asan-debug
+      - name: Deterministic (frozen regression hashes, -ffp-contract=off)
+        run: |
+          cmake -S . -B build/linux-gcc-det -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++-14 \
+                -DMATHORYTA_ENABLE_DETERMINISTIC=ON -DMATHORYTA_WARNINGS_AS_ERRORS=ON -DMATHORYTA_BUILD_BENCHMARKS=OFF
+          cmake --build build/linux-gcc-det
+          ctest --test-dir build/linux-gcc-det --output-on-failure
+
+  linux-clang:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: blackvrice/Axiontela
+          ref: v0.1.0
+          path: _deps/Axiontela
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build clang-18
+      - name: Build + test (Axiontela SOURCE mode)
+        run: |
+          cmake --preset linux-clang -DCMAKE_CXX_COMPILER=clang++-18 -DMATHORYTA_AXIONTELA_SOURCE_DIR=${{ github.workspace }}/_deps/Axiontela
+          cmake --build --preset linux-clang-debug
+          ctest --preset linux-clang-debug
+          cmake --build --preset linux-clang-release
+          ctest --preset linux-clang-release
+
+  linux-clang-tsan:
+    # v0.1 은 단일 스레드 — 향후 Parallel 모듈 대비로 TSan 빌드가 깨지지 않는지 확인한다
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: blackvrice/Axiontela
+          ref: v0.1.0
+          path: _deps/Axiontela
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build clang-18
+      - run: |
+          cmake --preset linux-clang-tsan -DCMAKE_CXX_COMPILER=clang++-18 -DMATHORYTA_AXIONTELA_SOURCE_DIR=${{ github.workspace }}/_deps/Axiontela
+          cmake --build --preset linux-clang-tsan-debug
+          ctest --preset linux-clang-tsan-debug
+
+  macos-appleclang:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/axiontela
+          key: axiontela-${{ runner.os }}-${{ hashFiles('mathoryta.lock.json') }}
+      - run: brew install ninja
+      - run: cmake --preset macos-appleclang
+      - run: cmake --build --preset macos-appleclang-debug
+      - run: ctest --preset macos-appleclang-debug
+      - run: cmake --build --preset macos-appleclang-release
+      - run: ctest --preset macos-appleclang-release
+      - run: cmake -DPRESET=macos-appleclang -P tools/package.cmake
+      - run: cmake -DPACKAGE_DIR=out/packages/Mathoryta-${{ env.MATHORYTA_VERSION }}-macos-arm64-appleclang -P tools/test_consumer.cmake
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mathoryta-macos-arm64-appleclang
+          path: |
+            out/packages/*.tar.gz
+            out/packages/*.sha256
+
+  static-analysis:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/axiontela
+          key: axiontela-${{ runner.os }}-${{ hashFiles('mathoryta.lock.json') }}
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build g++-14 clang-tidy-18
+      - run: cmake --preset linux-gcc -DCMAKE_CXX_COMPILER=g++-14
+      - name: clang-tidy (bugprone · performance · 일부 modernize)
+        run: |
+          find src -name '*.cpp' | xargs -n1 -P4 clang-tidy-18 -p build/linux-gcc --quiet \
+            -checks='-*,bugprone-*,performance-*,-bugprone-easily-swappable-parameters' --warnings-as-errors='bugprone-*'

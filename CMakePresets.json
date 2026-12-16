@@ -1,0 +1,108 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 28, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja Multi-Config",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "installDir": "${sourceDir}/out/install/${presetName}",
+      "cacheVariables": { "CMAKE_EXPORT_COMPILE_COMMANDS": "ON", "MATHORYTA_WARNINGS_AS_ERRORS": "ON" }
+    },
+    {
+      "name": "windows-msvc",
+      "displayName": "Windows x64 / MSVC (Developer environment)",
+      "inherits": "base",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
+      "cacheVariables": { "CMAKE_CXX_COMPILER": "cl" },
+      "architecture": { "value": "x64", "strategy": "external" }
+    },
+    {
+      "name": "windows-msvc-asan",
+      "displayName": "Windows x64 / MSVC / AddressSanitizer",
+      "inherits": "windows-msvc",
+      "cacheVariables": { "MATHORYTA_ENABLE_SANITIZERS": "ON", "MATHORYTA_BUILD_BENCHMARKS": "OFF" }
+    },
+    {
+      "name": "windows-msvc-deterministic",
+      "displayName": "Windows x64 / MSVC / deterministic floating point",
+      "inherits": "windows-msvc",
+      "cacheVariables": { "MATHORYTA_ENABLE_DETERMINISTIC": "ON" }
+    },
+    {
+      "name": "windows-msvc-shared",
+      "displayName": "Windows x64 / MSVC / shared libraries (experimental)",
+      "inherits": "windows-msvc",
+      "cacheVariables": { "BUILD_SHARED_LIBS": "ON" }
+    },
+    {
+      "name": "windows-msvc-source",
+      "displayName": "Windows x64 / MSVC / Axiontela SOURCE mode",
+      "inherits": "windows-msvc",
+      "cacheVariables": { "MATHORYTA_AXIONTELA_MODE": "SOURCE" }
+    },
+    {
+      "name": "linux-gcc",
+      "displayName": "Linux / GCC 14+",
+      "inherits": "base",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" },
+      "cacheVariables": { "CMAKE_CXX_COMPILER": "g++" }
+    },
+    {
+      "name": "linux-clang",
+      "displayName": "Linux / Clang 18+ (Axiontela SOURCE mode — no published Clang package)",
+      "inherits": "base",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" },
+      "cacheVariables": { "CMAKE_CXX_COMPILER": "clang++", "MATHORYTA_AXIONTELA_MODE": "SOURCE" }
+    },
+    {
+      "name": "linux-gcc-asan",
+      "displayName": "Linux / GCC / ASan + UBSan",
+      "inherits": "linux-gcc",
+      "cacheVariables": { "MATHORYTA_ENABLE_SANITIZERS": "ON", "MATHORYTA_BUILD_BENCHMARKS": "OFF" }
+    },
+    {
+      "name": "linux-clang-tsan",
+      "displayName": "Linux / Clang / ThreadSanitizer",
+      "inherits": "linux-clang",
+      "cacheVariables": { "MATHORYTA_ENABLE_TSAN": "ON", "MATHORYTA_BUILD_BENCHMARKS": "OFF" }
+    },
+    {
+      "name": "macos-appleclang",
+      "displayName": "macOS ARM64 / AppleClang",
+      "inherits": "base",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Darwin" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "windows-msvc-debug", "configurePreset": "windows-msvc", "configuration": "Debug" },
+    { "name": "windows-msvc-release", "configurePreset": "windows-msvc", "configuration": "Release" },
+    { "name": "windows-msvc-asan-debug", "configurePreset": "windows-msvc-asan", "configuration": "Debug" },
+    { "name": "windows-msvc-deterministic-release", "configurePreset": "windows-msvc-deterministic", "configuration": "Release" },
+    { "name": "windows-msvc-shared-debug", "configurePreset": "windows-msvc-shared", "configuration": "Debug" },
+    { "name": "windows-msvc-source-debug", "configurePreset": "windows-msvc-source", "configuration": "Debug" },
+    { "name": "linux-gcc-debug", "configurePreset": "linux-gcc", "configuration": "Debug" },
+    { "name": "linux-gcc-release", "configurePreset": "linux-gcc", "configuration": "Release" },
+    { "name": "linux-clang-debug", "configurePreset": "linux-clang", "configuration": "Debug" },
+    { "name": "linux-clang-release", "configurePreset": "linux-clang", "configuration": "Release" },
+    { "name": "linux-gcc-asan-debug", "configurePreset": "linux-gcc-asan", "configuration": "Debug" },
+    { "name": "linux-clang-tsan-debug", "configurePreset": "linux-clang-tsan", "configuration": "Debug" },
+    { "name": "macos-appleclang-debug", "configurePreset": "macos-appleclang", "configuration": "Debug" },
+    { "name": "macos-appleclang-release", "configurePreset": "macos-appleclang", "configuration": "Release" }
+  ],
+  "testPresets": [
+    { "name": "windows-msvc-debug", "configurePreset": "windows-msvc", "configuration": "Debug", "output": { "outputOnFailure": true } },
+    { "name": "windows-msvc-release", "configurePreset": "windows-msvc", "configuration": "Release", "output": { "outputOnFailure": true } },
+    { "name": "windows-msvc-asan-debug", "configurePreset": "windows-msvc-asan", "configuration": "Debug", "output": { "outputOnFailure": true } },
+    { "name": "windows-msvc-deterministic-release", "configurePreset": "windows-msvc-deterministic", "configuration": "Release", "output": { "outputOnFailure": true } },
+    { "name": "windows-msvc-shared-debug", "configurePreset": "windows-msvc-shared", "configuration": "Debug", "output": { "outputOnFailure": true } },
+    { "name": "windows-msvc-source-debug", "configurePreset": "windows-msvc-source", "configuration": "Debug", "output": { "outputOnFailure": true } },
+    { "name": "linux-gcc-debug", "configurePreset": "linux-gcc", "configuration": "Debug", "output": { "outputOnFailure": true } },
+    { "name": "linux-gcc-release", "configurePreset": "linux-gcc", "configuration": "Release", "output": { "outputOnFailure": true } },
+    { "name": "linux-clang-debug", "configurePreset": "linux-clang", "configuration": "Debug", "output": { "outputOnFailure": true } },
+    { "name": "linux-gcc-asan-debug", "configurePreset": "linux-gcc-asan", "configuration": "Debug", "output": { "outputOnFailure": true } },
+    { "name": "linux-clang-tsan-debug", "configurePreset": "linux-clang-tsan", "configuration": "Debug", "output": { "outputOnFailure": true } },
+    { "name": "macos-appleclang-debug", "configurePreset": "macos-appleclang", "configuration": "Debug", "output": { "outputOnFailure": true } }
+  ]
+}

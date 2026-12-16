@@ -1,0 +1,26 @@
+#pragma once
+// 생성된 파일 (cmake/Version.hpp.in). 고치지 않는다.
+// Mathoryta 버전 · 빌드 식별 · ABI 태그 · 빌드 설정.
+//
+// ABI: 0.x 는 MINOR 가 바뀌면 ABI 가 호환되지 않는다. 모든 선언은 inline namespace
+// `mathoryta::abi_v<MAJOR>_<MINOR>` 안에 있으므로 버전이 다른 헤더 · 라이브러리를 섞으면 링크 오류가 난다.
+// MSVC 는 추가로 detect_mismatch 로 명확한 링크 오류를 낸다. 사용자는 계속 `mathoryta::` 로 쓴다.
+
+#define MATHORYTA_VERSION_MAJOR @PROJECT_VERSION_MAJOR@
+#define MATHORYTA_VERSION_MINOR @PROJECT_VERSION_MINOR@
+#define MATHORYTA_VERSION_PATCH @PROJECT_VERSION_PATCH@
+#define MATHORYTA_VERSION_STRING "@PROJECT_VERSION@"
+#define MATHORYTA_GIT_COMMIT "@MATHORYTA_GIT_COMMIT@"
+#define MATHORYTA_ABI_TAG "@PROJECT_VERSION_MAJOR@.@PROJECT_VERSION_MINOR@"
+#define MATHORYTA_ABI_NAMESPACE abi_v@PROJECT_VERSION_MAJOR@_@PROJECT_VERSION_MINOR@
+
+// 결정론 빌드 (MATHORYTA_ENABLE_DETERMINISTIC): Mathoryta 의 컴파일된 코드가 FMA 축약 없이 (-ffp-contract=off,
+// MSVC /fp:precise) 빌드되었는가. 헤더 템플릿은 소비자의 컴파일 옵션을 따른다 — docs/architecture/NUMERICS.md.
+#define MATHORYTA_DETERMINISTIC_BUILD @MATHORYTA_DETERMINISTIC_VALUE@
+
+// Axiontela 버전 (이 빌드가 연결한 정확한 버전)
+#define MATHORYTA_AXIONTELA_VERSION_STRING "@MATHORYTA_AXIONTELA_VERSION@"
+
+#if defined(_MSC_VER)
+#pragma detect_mismatch("mathoryta_abi", MATHORYTA_ABI_TAG)
+#endif
