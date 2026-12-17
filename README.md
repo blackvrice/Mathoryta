@@ -46,7 +46,8 @@ target_link_libraries(app PRIVATE Mathoryta::LinearAlgebra Mathoryta::Statistics
 
 | 플랫폼 | 상태 (v0.1.0) |
 |---|---|
-| Windows x64 / MSVC 19.44 | 빌드 · 시험 (Debug · Release · 결정론 · ASan) · 패키지 · 소비자 검증 완료 (로컬) |
-| Linux x64 / GCC · Clang, macOS ARM64 / Apple Clang | 프리셋 · CI 작업 정의됨, **미검증** (실행 결과 없음) |
+| Windows x64 / MSVC 19.44 | 빌드 · 시험 (Debug · Release · 결정론 · ASan · 공유) · 패키지 · 소비자 검증 완료 (로컬) |
+| Linux x64 / GCC 14.2 | 빌드 · 시험 (Debug · Release · 결정론 · ASan+UBSan) · 패키지 · 소비자 검증 완료 (Ubuntu 24.04 Docker 컨테이너) |
+| Linux x64 / Clang, macOS ARM64 / Apple Clang | 프리셋 · CI 작업 정의됨, **미검증** (실행 결과 없음) |
 
 자세한 상태 표: [ROADMAP 플랫폼 상태](docs/roadmap/ROADMAP.md#플랫폼-상태).

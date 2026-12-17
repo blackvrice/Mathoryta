@@ -31,7 +31,7 @@ Axiontela 0.1.0 은 따로 설치하지 않아도 된다 — 패키지에 든 �
 | Linux Clang | Axiontela v0.1.0 을 `../Axiontela` 에 체크아웃 후 `cmake --preset linux-clang …` (SOURCE 모드) |
 | macOS | `cmake --preset macos-appleclang …` |
 
-`build.cmd` 는 Visual Studio 개발자 환경 (vcvars64) 을 불러 cmake/ctest 를 실행한다. 요구: CMake 3.28+, Ninja, C++23 컴파일러 (MSVC 19.44 · GCC 14 · Clang 18 이상 목표 — Windows MSVC 외에는 미검증).
+`build.cmd` 는 Visual Studio 개발자 환경 (vcvars64) 을 불러 cmake/ctest 를 실행한다. 요구: CMake 3.28+, Ninja, C++23 컴파일러 (MSVC 19.44 · GCC 14 · Clang 18 이상 목표 — Windows MSVC · Linux GCC 14 외에는 미검증).
 
 | 옵션 | 기본 | 뜻 |
 |---|---|---|

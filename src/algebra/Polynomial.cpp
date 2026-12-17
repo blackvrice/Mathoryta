@@ -108,6 +108,11 @@ Polynomial<T>& Polynomial<T>::operator-=(const Polynomial& o) {
 }
 
 template <StandardReal T>
+T Polynomial<T>::coefficient(std::size_t i) const noexcept {
+    return i < m_coefficients.size() ? m_coefficients[i] : T(0);
+}
+
+template <StandardReal T>
 Polynomial<T>& Polynomial<T>::operator*=(T s) {
     for (auto& c : m_coefficients) {
         c *= s;

@@ -49,8 +49,9 @@ public:
     [[nodiscard]] int degree() const noexcept { return static_cast<int>(m_coefficients.size()) - 1; }
     [[nodiscard]] bool isZero() const noexcept { return m_coefficients.empty(); }
     [[nodiscard]] std::span<const T> coefficients() const noexcept { return m_coefficients; }
-    // i 차 계수 (차수보다 크면 0)
-    [[nodiscard]] T coefficient(std::size_t i) const noexcept { return i < m_coefficients.size() ? m_coefficients[i] : T(0); }
+    // i 차 계수 (차수보다 크면 0). 컴파일된 정의 — 인라인하면 GCC 14 -O3 가 가드된 접근에
+    // 거짓 -Warray-bounds 를 낸다 (DEVELOPMENT_LOG 2026-12-17).
+    [[nodiscard]] T coefficient(std::size_t i) const noexcept;
     // 최고차 계수 (0 다항식은 0)
     [[nodiscard]] T leading() const noexcept { return m_coefficients.empty() ? T(0) : m_coefficients.back(); }
 

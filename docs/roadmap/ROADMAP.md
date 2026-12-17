@@ -19,7 +19,8 @@
 | 기초 벤치마크 · 결과 기록 | 완료 (Windows MSVC, i7-14700K) |
 | 정적 바이너리 패키지 · 외부 소비자 검증 | 완료 (windows-x64-msvc) |
 | CI/CD (GitHub Actions) | 작업 정의 완료 · **실행 미검증** (원격 Push 하지 않음) |
-| Linux GCC/Clang · macOS 빌드 · 시험 | **미검증** |
+| Linux GCC 빌드 · 시험 · 패키지 · 소비자 | **검증** (GCC 14.2, Ubuntu 24.04 컨테이너, 로컬 Docker) |
+| Linux Clang · macOS 빌드 · 시험 | **미검증** |
 
 ### 의존성 갱신 대기
 
@@ -99,7 +100,7 @@
 | 플랫폼 | 구현 | 빌드 | 시험 실행 | 패키징 | 소비자 검증 | 비고 |
 |---|---|---|---|---|---|---|
 | Windows x64 / MSVC 19.44 | 예 | **검증** (Debug · Release · 결정론 · ASan · 공유) | **검증** | **검증** | **검증** | 로컬 (2026-12-16) |
-| Linux x64 / GCC | 예 (이식 가능 코드) | 미검증 | 미검증 | 미검증 | 미검증 | 프리셋 · CI 작업 정의 |
+| Linux x64 / GCC 14.2 | 예 | **검증** (Debug · Release · 결정론 · ASan+UBSan) | **검증** | **검증** | **검증** | Ubuntu 24.04 Docker 컨테이너 (2026-12-17). 회귀 해시 MSVC 와 비트 동일. GitHub Actions 에서는 미실행 |
 | Linux x64 / Clang | 예 | 미검증 | 미검증 | 미검증 | 미검증 | Axiontela SOURCE 모드 (공개 패키지 없음) |
 | macOS ARM64 / Apple Clang | 예 | 미검증 | 미검증 | 미검증 | 미검증 | 기본 FMA 축약 (`-ffp-contract=on`) — 회귀 해시는 결정론 빌드에서만 |
 | Windows ARM64 · Linux ARM64 · macOS x64 · Android · iOS · WebAssembly · RISC-V 64 | — | — | — | — | — | 향후 (v0.11) |

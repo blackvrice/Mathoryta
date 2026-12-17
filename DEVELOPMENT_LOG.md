@@ -53,8 +53,29 @@ SOURCE 모드 확인 중 로컬 Axiontela 가 0.3.0 이 된 것을 발견했다.
 
 ### 미검증 · 남은 일
 
-- Linux GCC / Clang, macOS: 아래 "Linux 컨테이너 검증" 항목 외에는 미검증. GitHub Actions 워크플로는 Push 하지 않아 실행된 적 없음.
+- Linux Clang, macOS: 미검증. Linux GCC 는 아래 2026-12-17 컨테이너 검증. GitHub Actions 워크플로는 Push 하지 않아 실행된 적 없음.
 - TSan (v0.1 은 단일 스레드라 대상 코드 없음), clang-tidy 정적 분석: 미실행.
 - 벤치마크 재현성 (스레드 고정 · 반복 실행), 메모리 · 할당 계측, 외부 라이브러리 비교: 미측정.
 - 패키지 안의 문서 일부는 저장소 상대 링크 (`../packaging/consumer`, `docs/roadmap/…`) 를 가리켜 패키지 단독으로는 깨진다 — v0.1.x 에서 정리.
 - Sonoryta 의 `AxiontelaDependency.cmake` 버전 전달 문제 보고 (다른 저장소라 수정하지 않음).
+
+## 2026-12-17 — Linux GCC 검증 (Docker)
+
+환경: `ubuntu:24.04` 컨테이너, GCC 14.2.0, CMake 3.28.3, Ninja. 저장소를 읽기 전용으로 마운트해 복사한 뒤 빌드. Axiontela 는 공개 `linux-x64-gnu` 패키지 (PACKAGE 모드, SHA-256 일치).
+
+| 구성 | 결과 |
+|---|---|
+| `linux-gcc` Debug | 13/13 통과 |
+| `linux-gcc` Release | 처음 **빌드 실패** → 수정 후 13/13 통과 |
+| 결정론 Release (`-ffp-contract=off -fno-fast-math`, `-Werror`) | 13/13 통과, 회귀 해시 4 개가 **MSVC 와 비트 동일** |
+| `linux-gcc-asan` (ASan + UBSan) Debug | 13/13 통과, 보고 없음 |
+| 패키지 `Mathoryta-0.1.0-linux-x64-gnu.tar.gz` | 생성, 58 파일 체크섬 |
+| 외부 소비자 | 통과 (tests/consumer 4 · packaging/consumer, Debug · Release, 버전 충돌 음성 시험) |
+
+### 문제와 해결
+
+| 문제 | 원인 | 해결 |
+|---|---|---|
+| GCC 14 `-O3 -Werror`: `Polynomial.hpp:53 array subscript 5 is outside array bounds of 'double [4]'` (`p.coefficient(5)` 시험) | 거짓 양성. `coefficient` 는 `i < size()` 가드 뒤에만 접근하지만, 인라인된 생성 (4 원소 할당) 과 달리 크기를 줄이는 `trimExactZeros` 는 컴파일된 함수라 GCC 가 가드 분기의 도달 불가를 증명하지 못한다. 사용자 코드에서도 같은 경고가 날 수 있으므로 시험 쪽 억제는 부적절 | `coefficient` 정의를 `src/algebra/Polynomial.cpp` 로 옮김 (명시적 인스턴스화 대상). 동작 · ABI 기호 변화 외 공개 API 동일. Windows Debug · Release 재검증 13/13 |
+| 소비자 구성 실패 (`project()`) | 컨테이너에 `g++-14` 만 있고 `g++` 가 없었음 — `linux-gcc` 프리셋이 `g++` 를 지정. 환경 문제 (GitHub 러너에는 `g++` 있음) | 컨테이너에서 `g++` → `g++-14` 링크 후 통과 |
+| 첫 컨테이너 실행이 Debug 시험 뒤 종료 (exit 4) | 작업 중단 (호스트 측) — 로그상 실패 없음 | 다시 실행 |

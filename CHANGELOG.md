@@ -21,7 +21,12 @@
 - **CI**: `.github/workflows/ci.yml` (Windows MSVC · ASan · 결정론, Linux GCC · ASan/UBSan · 결정론, Linux Clang · TSan, macOS, 정적 분석, 패키지 · 소비자) — 아직 실행되지 않음.
 - **문서**: AGENTS · README · API · ARCHITECTURE · NUMERICS · 알고리즘 5 종 · CODING_STANDARDS · DEPENDENCIES · QUICKSTART · SOURCE_MAP · ROADMAP · Axiontela 분석 · 벤치마크 결과.
 
-### 회귀 해시 (결정론 빌드, MSVC 19.44 x64 에서 생성)
+### 플랫폼 검증
+
+- Windows x64 MSVC 19.44 (로컬), Linux x64 GCC 14.2 (Ubuntu 24.04 Docker) — 빌드 · 시험 · 패키지 · 소비자. Linux Clang · macOS 미검증.
+- GCC 14 `-O3` 의 거짓 `-Warray-bounds` 를 피하려고 `Polynomial::coefficient` 를 컴파일된 정의로 옮김 (동작 동일).
+
+### 회귀 해시 (결정론 빌드, MSVC 19.44 x64 에서 생성 · GCC 14.2 에서 동일 확인)
 
 | 항목 | 해시 |
 |---|---|
