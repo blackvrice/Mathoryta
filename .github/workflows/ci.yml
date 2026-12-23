@@ -132,10 +132,10 @@ jobs:
           repository: blackvrice/Axiontela
           ref: v0.1.0
           path: _deps/Axiontela
-      - run: sudo apt-get update && sudo apt-get install -y ninja-build clang-18
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build clang-19
       - name: Build + test (Axiontela SOURCE mode)
         run: |
-          cmake --preset linux-clang -DCMAKE_CXX_COMPILER=clang++-18 -DMATHORYTA_AXIONTELA_SOURCE_DIR=${{ github.workspace }}/_deps/Axiontela
+          cmake --preset linux-clang -DCMAKE_CXX_COMPILER=clang++-19 -DMATHORYTA_AXIONTELA_SOURCE_DIR=${{ github.workspace }}/_deps/Axiontela
           cmake --build --preset linux-clang-debug
           ctest --preset linux-clang-debug
           cmake --build --preset linux-clang-release
@@ -151,9 +151,9 @@ jobs:
           repository: blackvrice/Axiontela
           ref: v0.1.0
           path: _deps/Axiontela
-      - run: sudo apt-get update && sudo apt-get install -y ninja-build clang-18
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build clang-19
       - run: |
-          cmake --preset linux-clang-tsan -DCMAKE_CXX_COMPILER=clang++-18 -DMATHORYTA_AXIONTELA_SOURCE_DIR=${{ github.workspace }}/_deps/Axiontela
+          cmake --preset linux-clang-tsan -DCMAKE_CXX_COMPILER=clang++-19 -DMATHORYTA_AXIONTELA_SOURCE_DIR=${{ github.workspace }}/_deps/Axiontela
           cmake --build --preset linux-clang-tsan-debug
           ctest --preset linux-clang-tsan-debug
 
@@ -188,9 +188,9 @@ jobs:
         with:
           path: ~/.cache/axiontela
           key: axiontela-${{ runner.os }}-${{ hashFiles('mathoryta.lock.json') }}
-      - run: sudo apt-get update && sudo apt-get install -y ninja-build g++-14 clang-tidy-18
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build g++-14 clang-tidy-19
       - run: cmake --preset linux-gcc -DCMAKE_CXX_COMPILER=g++-14
       - name: clang-tidy (bugprone · performance · 일부 modernize)
         run: |
-          find src -name '*.cpp' | xargs -n1 -P4 clang-tidy-18 -p build/linux-gcc --quiet \
+          find src -name '*.cpp' | xargs -n1 -P4 clang-tidy-19 -p build/linux-gcc --quiet \
             -checks='-*,bugprone-*,performance-*,-bugprone-easily-swappable-parameters' --warnings-as-errors='bugprone-*'
