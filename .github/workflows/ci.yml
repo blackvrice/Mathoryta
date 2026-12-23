@@ -158,7 +158,7 @@ jobs:
           ctest --preset linux-clang-tsan-debug
 
   macos-appleclang:
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
@@ -190,7 +190,8 @@ jobs:
           key: axiontela-${{ runner.os }}-${{ hashFiles('mathoryta.lock.json') }}
       - run: sudo apt-get update && sudo apt-get install -y ninja-build g++-14 clang-tidy-19
       - run: cmake --preset linux-gcc -DCMAKE_CXX_COMPILER=g++-14
+      # macro-parentheses 는 뺀다: 명시적 인스턴스화 매크로의 인자는 타입이라 괄호로 감쌀 수 없다
       - name: clang-tidy (bugprone · performance · 일부 modernize)
         run: |
           find src -name '*.cpp' | xargs -n1 -P4 clang-tidy-19 -p build/linux-gcc --quiet \
-            -checks='-*,bugprone-*,performance-*,-bugprone-easily-swappable-parameters' --warnings-as-errors='bugprone-*'
+            -checks='-*,bugprone-*,performance-*,-bugprone-easily-swappable-parameters,-bugprone-macro-parentheses' --warnings-as-errors='bugprone-*'

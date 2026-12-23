@@ -30,7 +30,7 @@ void referenceProduct(const DynamicMatrix<double>& a, const DynamicMatrix<double
     absC.assign(m * n, 0.0L);
     for (std::size_t i = 0; i < m; ++i) {
         for (std::size_t p = 0; p < k; ++p) {
-            const long double aip = a(i, p);
+            const long double aip = static_cast<long double>(a(i, p));
             for (std::size_t j = 0; j < n; ++j) {
                 c[i * n + j] += aip * static_cast<long double>(b(p, j));
                 absC[i * n + j] += std::abs(aip) * std::abs(static_cast<long double>(b(p, j)));
@@ -87,7 +87,7 @@ TEST_CASE("gemm: componentwise error bound |C - Ĉ| <= γ_k |A||B| over blocked 
         LMat ref, absRef;
         referenceProduct(a, b, ref, absRef);
         const double k = static_cast<double>(s[1]);
-        const long double gamma = (k * kEps) / (1.0 - k * kEps);
+        const long double gamma = static_cast<long double>((k * kEps) / (1.0 - k * kEps));
         for (std::size_t i = 0; i < s[0]; ++i) {
             for (std::size_t j = 0; j < s[2]; ++j) {
                 const long double err = std::abs(static_cast<long double>((*c)(i, j)) - ref[i * s[2] + j]);
@@ -168,9 +168,9 @@ TEST_CASE("determinant: multiplicativity det(AB) = det(A)det(B) and triangular p
             u(i, j) = 0.0;
         }
         u(i, i) = rng.uniform(1.0, 2.0);
-        prod *= u(i, i);
+        prod *= static_cast<long double>(u(i, i));
     }
-    CHECK(std::abs(static_cast<long double>(*determinant(u)) - prod) <= 12.0L * kEps * std::abs(prod));
+    CHECK(std::abs(static_cast<long double>(*determinant(u)) - prod) <= 12.0L * static_cast<long double>(kEps) * std::abs(prod));
 }
 
 TEST_CASE("Hilbert matrices: inverse error tracks κ(H)·ε (ill-conditioned)") {
@@ -192,11 +192,11 @@ TEST_CASE("Hilbert matrices: inverse error tracks κ(H)·ε (ill-conditioned)") 
             errNorm = std::max(errNorm, colErr);
         }
         const long double kappa = static_cast<long double>(norm(h, MatrixNorm::One)) * exactNorm;
-        CHECK(errNorm / exactNorm <= 4.0L * n * kEps * kappa);
+        CHECK(errNorm / exactNorm <= 4.0L * n * static_cast<long double>(kEps) * kappa);
         // 조건수 추정치도 정확한 κ 와 같은 자릿수여야 한다 (역행렬 자체가 κε 만큼 틀리므로)
         auto kest = conditionNumber(h);
         REQUIRE(kest);
-        CHECK(std::abs(static_cast<long double>(*kest) - kappa) <= 4.0L * n * kEps * kappa * kappa);
+        CHECK(std::abs(static_cast<long double>(*kest) - kappa) <= 4.0L * n * static_cast<long double>(kEps) * kappa * kappa);
     }
 }
 
@@ -307,14 +307,15 @@ TEST_CASE("Summation: compensated sum against long double on mixed magnitudes") 
     long double exact = 0.0L, absSum = 0.0L;
     for (auto& x : v) {
         x = rng.uniform(-1.0, 1.0) * std::pow(10.0, rng.uniform(-8.0, 8.0));
-        exact += x;
-        absSum += std::abs(x);
+        exact += static_cast<long double>(x);
+        absSum += static_cast<long double>(std::abs(x));
     }
     // long double 가 double 과 같은 플랫폼(MSVC)에서는 기준값 자체가 nε 오차를 가진다 — 그 몫을 한계에 더한다.
     const long double refErr = std::numeric_limits<long double>::epsilon() * static_cast<long double>(v.size()) * absSum;
     const double acc = sum(std::span<const double>(v), PrecisionPolicy::Accurate);
     const long double n = static_cast<long double>(v.size());
-    CHECK(std::abs(static_cast<long double>(acc) - exact) <= 2.0L * kEps * std::abs(exact) + n * kEps * kEps * absSum + refErr);
+    const long double eps = static_cast<long double>(kEps);
+    CHECK(std::abs(static_cast<long double>(acc) - exact) <= 2.0L * eps * std::abs(exact) + n * eps * eps * absSum + refErr);
 }
 
 TEST_CASE("Geometry: regular polygon area and perimeter, also far from the origin") {
