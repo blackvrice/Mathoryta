@@ -1,6 +1,6 @@
 # Mathoryta CI — 빌드 · 시험 (Debug · Release · 새니타이저 · 결정론) · 벤치마크 스모크 · 패키지 · 소비자 검증.
-# Axiontela 는 mathoryta.lock.json 에 고정된 0.1.0 패키지를 받는다 (SHA-256 확인, 캐시).
-# Linux Clang 은 Axiontela 공개 패키지가 없어 v0.1.0 태그 소스를 체크아웃해 SOURCE 모드로 빌드한다.
+# Axiontela 는 mathoryta.lock.json 에 고정된 0.3.1 패키지를 받는다 (SHA-256 확인, 캐시).
+# Linux Clang 은 Axiontela 공개 패키지가 없어 v0.3.1 태그 소스를 체크아웃해 SOURCE 모드로 빌드한다.
 # 주의: 이 워크플로는 저장소에 Push 된 적이 없어 아직 한 번도 실행되지 않았다 (docs/roadmap/ROADMAP.md 플랫폼 상태).
 name: ci
 
@@ -130,7 +130,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: blackvrice/Axiontela
-          ref: v0.1.0
+          ref: v0.3.1
           path: _deps/Axiontela
       - run: sudo apt-get update && sudo apt-get install -y ninja-build clang-19
       - name: Build + test (Axiontela SOURCE mode)
@@ -149,7 +149,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: blackvrice/Axiontela
-          ref: v0.1.0
+          ref: v0.3.1
           path: _deps/Axiontela
       - run: sudo apt-get update && sudo apt-get install -y ninja-build clang-19
       - run: |
