@@ -16,18 +16,22 @@ set(Mathoryta_AXIONTELA_VERSION "@MATHORYTA_AXIONTELA_VERSION@")
 set(_mathoryta_axiontela_components @MATHORYTA_AXIONTELA_COMPONENTS_STRING@)
 
 if(TARGET Axiontela::Base)
-    # 소비자가 이미 연결한 Axiontela — 다른 MINOR (= 다른 ABI) 가 하나의 애플리케이션에 섞이지 않게 검사한다
-    if(DEFINED Axiontela_VERSION AND NOT Axiontela_VERSION VERSION_EQUAL Mathoryta_AXIONTELA_VERSION)
-        set(Mathoryta_FOUND FALSE)
-        set(Mathoryta_NOT_FOUND_MESSAGE
-            "Mathoryta @PROJECT_VERSION@ was built against Axiontela ${Mathoryta_AXIONTELA_VERSION}, but Axiontela ${Axiontela_VERSION} is already linked")
-        return()
+    # 소비자가 이미 연결한 Axiontela — 같은 MAJOR.MINOR (동일 ABI) 만 허용한다
+    if(DEFINED Axiontela_VERSION)
+        string(REGEX REPLACE "^([0-9]+\\.[0-9]+).*$" "\\1" _mathoryta_req_abi "${Mathoryta_AXIONTELA_VERSION}")
+        string(REGEX REPLACE "^([0-9]+\\.[0-9]+).*$" "\\1" _mathoryta_got_abi "${Axiontela_VERSION}")
+        if(NOT _mathoryta_got_abi STREQUAL _mathoryta_req_abi)
+            set(Mathoryta_FOUND FALSE)
+            set(Mathoryta_NOT_FOUND_MESSAGE
+                "Mathoryta @PROJECT_VERSION@ requires Axiontela ABI ${_mathoryta_req_abi} (built with ${Mathoryta_AXIONTELA_VERSION}), but Axiontela ${Axiontela_VERSION} is already linked")
+            return()
+        endif()
     elseif(NOT DEFINED Axiontela_VERSION)
         message(WARNING "Mathoryta: Axiontela::Base already exists but Axiontela_VERSION is not set — "
-            "cannot verify it is the required ${Mathoryta_AXIONTELA_VERSION}")
+            "cannot verify it is compatible with ${Mathoryta_AXIONTELA_VERSION}")
     endif()
 else()
-    find_package(Axiontela ${Mathoryta_AXIONTELA_VERSION} EXACT CONFIG QUIET COMPONENTS ${_mathoryta_axiontela_components})
+    find_package(Axiontela ${Mathoryta_AXIONTELA_VERSION} CONFIG QUIET COMPONENTS ${_mathoryta_axiontela_components})
     if(NOT Axiontela_FOUND)
         if(DEFINED MATHORYTA_RESOLVE_AXIONTELA AND NOT MATHORYTA_RESOLVE_AXIONTELA)
             set(Mathoryta_FOUND FALSE)
