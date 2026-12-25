@@ -2,7 +2,7 @@
 
 크로스 플랫폼 고성능 범용 수학 SDK (C++23). 특정 게임 엔진 · 애플리케이션 · 운영체제에 종속되지 않는다.
 
-- **버전** 0.1.0 — Mathematics Foundation · **라이선스** MIT · **의존성** [Axiontela](https://github.com/blackvrice/Axiontela) 0.1.0 (정확히)
+- **버전** 0.1.0 — Mathematics Foundation · **라이선스** MIT · **의존성** [Axiontela](https://github.com/blackvrice/Axiontela) 0.3.0 (ABI `0.3`)
 - **모듈** Base · Algebra · LinearAlgebra · Geometry · Statistics — 필요한 모듈만 링크하거나 `Mathoryta::Math` 로 전체를 쓴다
 - **배포** 정적 바이너리 패키지 (Debug + Release, MSVC PDB 별도) · `find_package(Mathoryta 0.1 CONFIG)`
 
