@@ -21,7 +21,7 @@ endfunction()
 
 # --- 단위 시험 (모듈마다 그 모듈만) -----------------------------------------------------------
 mathoryta_test(mathoryta_base_tests unit SOURCES unit/test_base.cpp LIBS Mathoryta::Base)
-mathoryta_test(mathoryta_algebra_tests unit SOURCES unit/test_algebra.cpp LIBS Mathoryta::Algebra)
+mathoryta_test(mathoryta_algebra_tests unit SOURCES unit/test_algebra.cpp unit/test_v0_2.cpp LIBS Mathoryta::Algebra)
 mathoryta_test(mathoryta_linalg_tests unit
     SOURCES unit/test_linalg_fixed.cpp unit/test_linalg_dynamic.cpp unit/test_linalg_views.cpp
             unit/test_linalg_elimination.cpp unit/test_linalg_interop.cpp

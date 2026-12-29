@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.28)
-project(Mathoryta VERSION 0.1.0 DESCRIPTION "Cross-platform high-performance mathematics SDK" LANGUAGES CXX)
+project(Mathoryta VERSION 0.2.0 DESCRIPTION "Cross-platform high-performance mathematics SDK" LANGUAGES CXX)
 
 # Mathoryta — 독립 C++23 범용 수학 SDK. docs/ARCHITECTURE.md
 #
@@ -43,10 +43,12 @@ axiontela_dependency(
 # 잠금 파일의 버전과 실제로 연결된 버전이 같아야 한다 (SOURCE 모드 포함 — 다른 버전이 섞이지 않게)
 file(READ "${PROJECT_SOURCE_DIR}/mathoryta.lock.json" _mathoryta_lock)
 string(JSON MATHORYTA_AXIONTELA_VERSION GET "${_mathoryta_lock}" sdks Axiontela version)
+string(REGEX MATCH "^[0-9]+\\.[0-9]+" _math_ax_found_minor "${Axiontela_VERSION}")
+string(REGEX MATCH "^[0-9]+\\.[0-9]+" _math_ax_pin_minor "${MATHORYTA_AXIONTELA_VERSION}")
 if(NOT Axiontela_VERSION)
     message(FATAL_ERROR "Mathoryta: could not determine the linked Axiontela version (mathoryta.lock.json pins ${MATHORYTA_AXIONTELA_VERSION})")
-elseif(NOT Axiontela_VERSION VERSION_EQUAL MATHORYTA_AXIONTELA_VERSION)
-    message(FATAL_ERROR "Mathoryta: Axiontela ${Axiontela_VERSION} found, mathoryta.lock.json pins ${MATHORYTA_AXIONTELA_VERSION}")
+elseif(NOT _math_ax_found_minor VERSION_EQUAL _math_ax_pin_minor)
+    message(FATAL_ERROR "Mathoryta: Axiontela ${Axiontela_VERSION} found, mathoryta.lock.json pins ${MATHORYTA_AXIONTELA_VERSION} (MINOR must match)")
 endif()
 
 # --- 버전 헤더 ---------------------------------------------------------------
